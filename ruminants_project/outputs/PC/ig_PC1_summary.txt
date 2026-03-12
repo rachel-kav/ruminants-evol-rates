@@ -1,0 +1,39 @@
+ Family: gaussian 
+  Links: mu = identity 
+Formula: Loadings ~ Body_size_g + Generation_time_years + Longevity_years + Chromosome_number + Heterozygosity + Group_size_mean + Body_size_ratio + (1 | gr(phylo, cov = V)) 
+   Data: data (Number of observations: 51) 
+  Draws: 4 chains, each with iter = 50000; warmup = 25000; thin = 2;
+         total post-warmup draws = 50000
+
+Multilevel Hyperparameters:
+~phylo (Number of levels: 51) 
+              Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+sd(Intercept)     1.19      0.14     0.93     1.50 1.00     7475    14355
+
+Regression Coefficients:
+                      Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS
+Intercept                -0.13      0.54    -1.25     0.91 1.00    16308
+Body_size_g               0.31      0.19    -0.05     0.69 1.00    26465
+Generation_time_years    -0.02      0.09    -0.21     0.16 1.00     6940
+Longevity_years           0.15      0.11    -0.05     0.36 1.00    20437
+Chromosome_number         0.14      0.09    -0.04     0.33 1.00    21744
+Heterozygosity           -0.04      0.08    -0.21     0.12 1.00     3119
+Group_size_mean          -0.04      0.13    -0.29     0.22 1.00    13986
+Body_size_ratio          -0.06      0.10    -0.26     0.14 1.00    29761
+                      Tail_ESS
+Intercept                22568
+Body_size_g              26309
+Generation_time_years    38238
+Longevity_years          23720
+Chromosome_number        36074
+Heterozygosity            1207
+Group_size_mean          31533
+Body_size_ratio          35879
+
+Further Distributional Parameters:
+      Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+sigma     0.15      0.10     0.02     0.40 1.00      745      624
+
+Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
+and Tail_ESS are effective sample size measures, and Rhat is the potential
+scale reduction factor on split chains (at convergence, Rhat = 1).

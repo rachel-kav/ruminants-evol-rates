@@ -1,0 +1,322 @@
+#gene set enrichment analysis - full sample dN/dS
+
+```{r}
+setwd("/Users/qjs599/Desktop/ruminants")
+
+library(ape)
+library(tidyverse)
+library(clusterProfiler)
+library(enrichplot)
+library(ClockstaRX)
+library(patchwork)
+library(org.Bt.eg.db)
+
+# Pre-download KEGG database once (avoids repeated API calls on bad wifi)
+options(timeout = 300)
+kegg_organism <- "bta"
+
+kegg_cache_file <- "ruminants_project/data/kegg_bta_cache.rds"
+
+if (file.exists(kegg_cache_file)) {
+  cat("Loading cached KEGG data...\n")
+  kegg_data <- readRDS(kegg_cache_file)
+} else {
+  cat("Downloading KEGG data (one-time)...\n")
+  kegg_data <- download_KEGG(species = kegg_organism, keyType = "ncbi-geneid")
+  saveRDS(kegg_data, kegg_cache_file)
+  cat("KEGG data cached to", kegg_cache_file, "\n")
+}
+
+load("ruminants_project/data/clockstarx_results/dndsclock_6.10.RData")
+load("ruminants_project/data/trs.Rdata")
+
+cl_dndstrs <- lapply(dndstrs, function(tree) {
+    drop.tip(tree, "KillerWhal")  })
+cl_rumsptimetr <- drop.tip(rumsptimetr, "KillerWhal")
+
+output_dir <- "ruminants_project/outputs"
+dir.create(file.path(output_dir, "enrich"), showWarnings = FALSE, recursive = TRUE)
+
+source("ruminants_project/scripts/gene_enrich_script.R")
+
+# Pre-fetch BioMart mappings once (avoid repeated API calls in loop)
+mart <- useEnsembl("ensembl", dataset = "btaurus_gene_ensembl")
+gene_names <- names(cl_dndstrs)
+
+gene_mappings <- getBM(
+  attributes = c("ensembl_transcript_id", "ensembl_gene_id"),
+  filters = "ensembl_transcript_id",
+  values = gene_names,
+  mart = mart
+)
+colnames(gene_mappings) <- c("ENSEMBLTRANS", "ENSEMBL")
+
+gene_ids <- getBM(
+  attributes = c("ensembl_gene_id", "entrezgene_id", "external_gene_name"),
+  filters = "ensembl_gene_id",
+  values = gene_mappings$ENSEMBL,
+  mart = mart
+)
+colnames(gene_ids) <- c("ENSEMBL", "ENTREZID", "SYMBOL")
+
+biomart_cache <- list(gene_mappings = gene_mappings, gene_ids = gene_ids)
+```
+
+# Run KEGG enrichment for all 6 dN/dS PCs
+
+```{r}
+set.seed(123)
+
+pcs <- paste0("PC", 1:6)
+
+# Background universe: all ENTREZ IDs that mapped from our full gene list
+universe <- unique(na.omit(biomart_cache$gene_ids$ENTREZID))
+universe <- as.character(universe)
+
+# Store all results
+enrich_results <- list()
+
+for (pc in pcs) {
+  cat("\n=== Processing", pc, "===\n")
+
+  gsea_result <- process_ora(
+    gene_list = gene_names,
+    dataset = crxdnds,
+    percentage = 0.2,
+    pca_column = pc,
+    output_prefix = "dnds",
+    output_dir = output_dir,
+    biomart_cache = biomart_cache
+  )
+
+  # Top 20% (using cached KEGG data via enricher)
+  top_enrich <- enricher(
+    gene = names(gsea_result$gg_top),
+    universe = universe,
+    TERM2GENE = kegg_data$KEGGPATHID2EXTID,
+    TERM2NAME = kegg_data$KEGGPATHID2NAME,
+    pvalueCutoff = 0.01,
+    pAdjustMethod = "BH"
+  )
+
+  # Bottom 20%
+  bot_enrich <- enricher(
+    gene = names(gsea_result$gg_bot),
+    universe = universe,
+    TERM2GENE = kegg_data$KEGGPATHID2EXTID,
+    TERM2NAME = kegg_data$KEGGPATHID2NAME,
+    pvalueCutoff = 0.01,
+    pAdjustMethod = "BH"
+  )
+
+  enrich_results[[pc]] <- list(
+    gsea = gsea_result,
+    top = top_enrich,
+    bot = bot_enrich
+  )
+
+  saveRDS(top_enrich, file = file.path(output_dir, paste0("dnds_", tolower(pc), "_top20.rds")))
+  saveRDS(bot_enrich, file = file.path(output_dir, paste0("dnds_", tolower(pc), "_bot20.rds")))
+
+  cat("  Top pathways:", nrow(top_enrich@result[top_enrich@result$p.adjust < 0.01, ]), "\n")
+  cat("  Bot pathways:", nrow(bot_enrich@result[bot_enrich@result$p.adjust < 0.01, ]), "\n")
+}
+
+saveRDS(enrich_results, file.path(output_dir, "enrich_results_20pct.rds"))
+```
+
+# Run KEGG enrichment — top/bottom 10%
+
+```{r}
+enrich_results_10 <- list()
+
+for (pc in pcs) {
+  cat("\n=== Processing", pc, "(10%) ===\n")
+
+  gsea_result <- process_ora(
+    gene_list = gene_names,
+    dataset = crxdnds,
+    percentage = 0.1,
+    pca_column = pc,
+    output_prefix = "dnds_10pct",
+    output_dir = output_dir,
+    biomart_cache = biomart_cache
+  )
+
+  top_enrich <- enricher(
+    gene = names(gsea_result$gg_top),
+    universe = universe,
+    TERM2GENE = kegg_data$KEGGPATHID2EXTID,
+    TERM2NAME = kegg_data$KEGGPATHID2NAME,
+    pvalueCutoff = 0.01,
+    pAdjustMethod = "BH"
+  )
+
+  bot_enrich <- enricher(
+    gene = names(gsea_result$gg_bot),
+    universe = universe,
+    TERM2GENE = kegg_data$KEGGPATHID2EXTID,
+    TERM2NAME = kegg_data$KEGGPATHID2NAME,
+    pvalueCutoff = 0.01,
+    pAdjustMethod = "BH"
+  )
+
+  enrich_results_10[[pc]] <- list(
+    gsea = gsea_result,
+    top = top_enrich,
+    bot = bot_enrich
+  )
+
+  saveRDS(top_enrich, file = file.path(output_dir, paste0("dnds_", tolower(pc), "_top10.rds")))
+  saveRDS(bot_enrich, file = file.path(output_dir, paste0("dnds_", tolower(pc), "_bot10.rds")))
+
+  cat("  Top pathways:", nrow(top_enrich@result[top_enrich@result$p.adjust < 0.01, ]), "\n")
+  cat("  Bot pathways:", nrow(bot_enrich@result[bot_enrich@result$p.adjust < 0.01, ]), "\n")
+}
+```
+
+# Run KEGG enrichment — top/bottom 5%
+
+```{r}
+enrich_results_5 <- list()
+
+for (pc in pcs) {
+  cat("\n=== Processing", pc, "(5%) ===\n")
+
+  gsea_result <- process_ora(
+    gene_list = gene_names,
+    dataset = crxdnds,
+    percentage = 0.05,
+    pca_column = pc,
+    output_prefix = "dnds_5pct",
+    output_dir = output_dir,
+    biomart_cache = biomart_cache
+  )
+
+  top_enrich <- enricher(
+    gene = names(gsea_result$gg_top),
+    universe = universe,
+    TERM2GENE = kegg_data$KEGGPATHID2EXTID,
+    TERM2NAME = kegg_data$KEGGPATHID2NAME,
+    pvalueCutoff = 0.01,
+    pAdjustMethod = "BH"
+  )
+
+  bot_enrich <- enricher(
+    gene = names(gsea_result$gg_bot),
+    universe = universe,
+    TERM2GENE = kegg_data$KEGGPATHID2EXTID,
+    TERM2NAME = kegg_data$KEGGPATHID2NAME,
+    pvalueCutoff = 0.01,
+    pAdjustMethod = "BH"
+  )
+
+  enrich_results_5[[pc]] <- list(
+    gsea = gsea_result,
+    top = top_enrich,
+    bot = bot_enrich
+  )
+
+  saveRDS(top_enrich, file = file.path(output_dir, paste0("dnds_", tolower(pc), "_top5.rds")))
+  saveRDS(bot_enrich, file = file.path(output_dir, paste0("dnds_", tolower(pc), "_bot5.rds")))
+
+  cat("  Top pathways:", nrow(top_enrich@result[top_enrich@result$p.adjust < 0.01, ]), "\n")
+  cat("  Bot pathways:", nrow(bot_enrich@result[bot_enrich@result$p.adjust < 0.01, ]), "\n")
+}
+```
+
+# Summary table
+
+```{r}
+pvalue_cutoff <- 0.01
+
+all_results <- list(
+  "20%" = enrich_results,
+  "10%" = enrich_results_10,
+  "5%"  = enrich_results_5
+)
+
+summary_rows <- list()
+for (pct_label in names(all_results)) {
+  res_list <- all_results[[pct_label]]
+  for (pc in pcs) {
+    res <- res_list[[pc]]
+    summary_rows[[length(summary_rows) + 1]] <- data.frame(
+      Percentage = pct_label,
+      PC = pc,
+      Direction = "Top",
+      N_Pathways = sum(res$top@result$p.adjust < pvalue_cutoff)
+    )
+    summary_rows[[length(summary_rows) + 1]] <- data.frame(
+      Percentage = pct_label,
+      PC = pc,
+      Direction = "Bot",
+      N_Pathways = sum(res$bot@result$p.adjust < pvalue_cutoff)
+    )
+  }
+}
+
+summary_df <- bind_rows(summary_rows)
+print(summary_df)
+
+write.csv(summary_df, file.path(output_dir, "enrich/ora_summary_dnds.csv"), row.names = FALSE)
+```
+
+
+# Detailed pathway tables with gene symbols (all percentages)
+
+```{r}
+convert_genes <- function(entrez_ids) {
+  gene_symbols <- bitr(
+    entrez_ids,
+    fromType = "ENTREZID",
+    toType = "SYMBOL",
+    OrgDb = org.Bt.eg.db
+  )
+  return(gene_symbols$SYMBOL)
+}
+
+all_results_detailed <- list(
+  "20%" = enrich_results,
+  "10%" = enrich_results_10,
+  "5%"  = enrich_results_5
+)
+
+all_pathways <- list()
+
+for (pct_label in names(all_results_detailed)) {
+  res_list <- all_results_detailed[[pct_label]]
+  for (pc in pcs) {
+    res <- res_list[[pc]]
+
+    for (direction in c("top", "bot")) {
+      enrich_obj <- res[[direction]]
+      sig <- enrich_obj@result[enrich_obj@result$p.adjust < 0.01, ]
+
+      if (nrow(sig) > 0) {
+        detailed <- sig %>%
+          mutate(
+            Percentage = pct_label,
+            PC = pc,
+            Direction = ifelse(direction == "top", "Top", "Bottom"),
+            Gene_Symbols = sapply(strsplit(geneID, "/"), function(ids) {
+              symbols <- tryCatch(suppressMessages(convert_genes(ids)), error = function(e) ids)
+              paste(symbols, collapse = ", ")
+            })
+          ) %>%
+          dplyr::select(Percentage, PC, Direction, ID, Description, GeneRatio, pvalue, p.adjust, Count, Gene_Symbols)
+
+        all_pathways[[length(all_pathways) + 1]] <- detailed
+      }
+    }
+  }
+}
+
+if (length(all_pathways) > 0) {
+  pathways_df <- bind_rows(all_pathways)
+  print(pathways_df[, c("Percentage", "PC", "Direction", "Description", "Count", "p.adjust")])
+  write.csv(pathways_df, file.path(output_dir, "enrich/dnds_pathways_detailed.csv"), row.names = FALSE)
+} else {
+  cat("No significant pathways found across any PC\n")
+}
+```

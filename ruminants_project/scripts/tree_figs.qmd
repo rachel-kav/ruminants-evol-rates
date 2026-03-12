@@ -1,0 +1,413 @@
+#FAN TREE DIAGRAMS
+
+```{r}
+setwd("/Users/qjs599/Desktop/ruminants")
+out <- "/Users/qjs599/Desktop/ruminants/ruminants_project/outputs"
+library(ape)
+library(tidyverse)
+library(ggplot2)
+library(phytools)
+library(viridis)
+library(patchwork)
+
+ig_traits <- read.csv("ruminants_project/data/ig_traits_imp.csv")
+dnds_traits <- read.csv("ruminants_project/data/dnds_traits_imp.csv")
+dn_traits <- read.csv("ruminants_project/data/dn_traits_imp.csv")
+ds_traits <- read.csv("ruminants_project/data/ds_traits_imp.csv")
+dnds_traits <- dnds_traits %>% rename(species = 1)
+ig_traits <- ig_traits %>% rename(species = 1)
+dn_traits <- dn_traits %>% rename(species = 1)
+ds_traits <- ds_traits %>% rename(species = 1)
+load("ruminants_project/data/trs.Rdata")
+cl_rumsptimetr <- drop.tip(rumsptimetr, "KillerWhal")
+
+```
+
+##scatterplots domesticates significant traits
+
+```{r}
+
+#jpeg(file.path(out, "rate_scatterplot_dom.jpeg"), width = 16, height = 24, units = "in", res = 350)
+
+PC2_ig <- read.csv("ruminants_project/outputs/PC/PC2_imputed_ig.csv")
+PC4_ig <- read.csv("ruminants_project/outputs/PC/PC4_imputed_ig.csv")
+
+# Body size — rate level
+a <- ggplot(dnds_traits, aes(x = log_Body_size_g, y = log_rate)) +
+  geom_point(colour = "#7AD151FF", size = 6, alpha = 0.7) +
+  geom_point(
+    data = ig_traits,
+    aes(x = log_Body_size_g, y = log_rate),
+    colour = "#440154FF",
+    size = 6,
+    alpha = 0.7
+  ) +
+  labs(
+    x = "Log body size (g)",
+    y = "Log molecular evolutionary rate"
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.line = element_line(colour = "grey50"),
+    axis.ticks = element_line(colour = "grey50")
+  )
+
+# Chromosome number — rate level
+b <- ggplot(dnds_traits, aes(x = Chromosome_number, y = log_rate)) +
+  geom_point(colour = "#7AD151FF", size = 6, alpha = 0.7) +
+  geom_point(
+    data = ig_traits,
+    aes(x = Chromosome_number, y = log_rate),
+    colour = "#440154FF",
+    size = 6,
+    alpha = 0.7
+  ) +
+  labs(
+    x = "Chromosome number",
+    y = "Log molecular evolutionary rate"
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.line = element_line(colour = "grey50"),
+    axis.ticks = element_line(colour = "grey50")
+  )
+
+# Generation time — ig PC2 and PC4 loadings combined
+gen_combined <- bind_rows(
+  PC2_ig %>% mutate(PC = "PC2"),
+  PC4_ig %>% mutate(PC = "PC4")
+)
+
+c <- ggplot(gen_combined, aes(x = log_Generation_time_years, y = log_Loadings, colour = PC)) +
+  geom_point(size = 6, alpha = 0.7) +
+  scale_colour_manual(values = c("PC2" = "#56B4E9", "PC4" = "#CC79A7")) +
+  labs(
+    x = "Log generation time (yrs)",
+    y = "PC loadings (IG regions)",
+    colour = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.line = element_line(colour = "grey50"),
+    axis.ticks = element_line(colour = "grey50"),
+    legend.position = "top"
+  )
+
+# Heterozygosity — ig PC4 loadings
+d <- ggplot(PC4_ig, aes(x = log_Heterozygosity, y = log_Loadings)) +
+  geom_point(colour = "#CC79A7", size = 6, alpha = 0.7) +
+  labs(
+    x = "Log heterozygosity",
+    y = "PC4 loadings (IG regions)"
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.line = element_line(colour = "grey50"),
+    axis.ticks = element_line(colour = "grey50")
+  )
+
+# Body size — dnds PC4 loadings
+PC4_dnds <- read.csv("ruminants_project/outputs/PC/PC4_imputed_dataset.csv")
+
+e <- ggplot(PC4_dnds, aes(x = log_Body_size_g, y = log_Loadings)) +
+  geom_point(colour = "#E69F00", size = 6, alpha = 0.7) +
+  labs(
+    x = "Log body size (g)",
+    y = "PC4 loadings (dN/dS)"
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.line = element_line(colour = "grey50"),
+    axis.ticks = element_line(colour = "grey50")
+  )
+
+# Body size ratio (sexual dimorphism) — dN and dS rate level
+f <- ggplot(dn_traits, aes(x = log_Body_size_ratio, y = log_rate)) +
+  geom_point(colour = "#F0E442", size = 6, alpha = 0.7) +
+  geom_point(
+    data = ds_traits,
+    aes(x = log_Body_size_ratio, y = log_rate),
+    colour = "#0072B2",
+    size = 6,
+    alpha = 0.7
+  ) +
+  labs(
+    x = "Log body size ratio",
+    y = "Log molecular evolutionary rate"
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.line = element_line(colour = "grey50"),
+    axis.ticks = element_line(colour = "grey50")
+  )
+
+# Longevity — dS rate level
+g <- ggplot(ds_traits, aes(x = log_Longevity_years, y = log_rate)) +
+  geom_point(colour = "#0072B2", size = 6, alpha = 0.7) +
+  labs(
+    x = "Log longevity (yrs)",
+    y = "Log molecular evolutionary rate"
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.line = element_line(colour = "grey50"),
+    axis.ticks = element_line(colour = "grey50")
+  )
+
+# Group size — dS rate level (near-marginal)
+h <- ggplot(ds_traits, aes(x = log_Group_size_mean, y = log_rate)) +
+  geom_point(colour = "#0072B2", size = 6, alpha = 0.7) +
+  labs(
+    x = "Log group size",
+    y = "Log molecular evolutionary rate"
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.line = element_line(colour = "grey50"),
+    axis.ticks = element_line(colour = "grey50")
+  )
+
+svg(file.path(out,"rate_scatterplot_dom.svg"), width = 32, height = 8)
+
+(b + e + f + c) +
+    plot_layout(nrow = 1) &
+    theme(
+      plot.margin = margin(15, 15, 15, 15),
+      axis.title = element_text(size = 30),
+      axis.text = element_text(size = 24)
+    )
+
+dev.off()
+```
+
+##Plain tree with tip labels
+
+```{r}
+sptree <- cl_rumsptimetr
+
+svg(file.path(out, "contMap_tree_plain.svg"), width = 10, height = 10)
+#jpeg(file.path(out, "contMap_tree_plain.jpeg"), width = 10, height = 10, units = "in", res = 350)
+
+plot(sptree,
+     type = "fan",
+     cex = 0.8,
+     label.offset = 0.5)
+
+dev.off()
+```
+
+##Body size
+
+```{r}
+#species tree
+sptree <- cl_rumsptimetr
+sort_dnds_traits <- dnds_traits[match(sptree$tip.label, dnds_traits$species),]
+
+#trait
+bodysize <- as.numeric(sort_dnds_traits$log_Body_size_g)
+names(bodysize) <- sptree$tip.label
+if (any(is.na(bodysize))) {
+  stop("The number of trait values does not match the number of tree tips!")
+}
+
+conttrait <- contMap(sptree, bodysize, plot = F)
+conttrait$tree$tip.label <- rep("", length(sptree$tip.label))
+conttrait$cols[] <- viridis(length(conttrait$cols))
+
+svg(file.path(out,"contMap_tree_bodysize.svg"), width = 10, height = 10)
+#jpeg(file.path(out, "contMap_tree_bodysize.jpeg"), width = 10, height = 10, units = "in", res = 350)
+
+plot(conttrait,
+     type = "fan",
+     outline = FALSE,
+     fsize = 0,
+     lwd = 12,
+     leg.txt = "Body size (g)")
+
+dev.off()
+```
+
+##Generation time
+
+```{r}
+#species tree
+sptree <- cl_rumsptimetr
+sort_dnds_traits <- dnds_traits[match(sptree$tip.label, dnds_traits$species),]
+
+#trait
+gen <- as.numeric(sort_dnds_traits$log_Generation_time_years)
+names(gen) <- sptree$tip.label
+if (any(is.na(gen))) {
+  stop("The number of trait values does not match the number of tree tips!")
+}
+
+conttrait <- contMap(sptree, gen, plot = F)
+conttrait$tree$tip.label <- rep("", length(sptree$tip.label))
+conttrait$cols[] <- viridis(length(conttrait$cols))
+
+svg(file.path(out,"contMap_tree_gen.svg"), width = 10, height = 10)
+#jpeg(file.path(out, "contMap_tree_gen.jpeg"), width = 10, height = 10, units = "in", res = 350)
+
+plot(conttrait,
+     type = "fan",
+     outline = FALSE,
+     fsize = 0,
+     lwd = 12,
+     leg.txt = "Generation time (yrs)")
+
+dev.off()
+```
+
+##Heterozygosity
+
+```{r}
+#species tree
+sptree <- cl_rumsptimetr
+sort_dnds_traits <- dnds_traits[match(sptree$tip.label, dnds_traits$species),]
+
+#trait
+het <- as.numeric(sort_dnds_traits$log_Heterozygosity)
+names(het) <- sptree$tip.label
+if (any(is.na(het))) {
+  stop("The number of trait values does not match the number of tree tips!")
+}
+
+conttrait <- contMap(sptree, het, plot = F)
+conttrait$tree$tip.label <- rep("", length(sptree$tip.label))
+conttrait$cols[] <- viridis(length(conttrait$cols))
+
+svg(file.path(out,"contMap_tree_het.svg"), width = 10, height = 10)
+#jpeg(file.path(out, "contMap_tree_het.jpeg"), width = 10, height = 10, units = "in", res = 350)
+
+plot(conttrait,
+     type = "fan",
+     outline = FALSE,
+     fsize = 0,
+     lwd = 12,
+     leg.txt = "Heterozygosity")
+
+dev.off()
+```
+
+##Chromosome number
+
+```{r}
+#species tree
+sptree <- cl_rumsptimetr
+sort_dnds_traits <- dnds_traits[match(sptree$tip.label, dnds_traits$species),]
+
+#trait
+chrom <- as.numeric(sort_dnds_traits$Chromosome_number)
+names(chrom) <- sptree$tip.label
+if (any(is.na(chrom))) {
+  stop("The number of trait values does not match the number of tree tips!")
+}
+
+conttrait <- contMap(sptree, chrom, plot = F)
+conttrait$tree$tip.label <- rep("", length(sptree$tip.label))
+conttrait$cols[] <- viridis(length(conttrait$cols))
+
+svg(file.path(out,"contMap_tree_chrom.svg"), width = 10, height = 10)
+#jpeg(file.path(out, "contMap_tree_chrom.jpeg"), width = 10, height = 10, units = "in", res = 350)
+
+plot(conttrait,
+     type = "fan",
+     outline = FALSE,
+     fsize = 0,
+     lwd = 12,
+     leg.txt = "Chromosome number")
+
+dev.off()
+```
+
+##Sexual size dimorphism (body size ratio)
+
+```{r}
+sptree <- cl_rumsptimetr
+sort_dnds_traits <- dnds_traits[match(sptree$tip.label, dnds_traits$species),]
+
+bsr <- as.numeric(sort_dnds_traits$log_Body_size_ratio)
+names(bsr) <- sptree$tip.label
+if (any(is.na(bsr))) {
+  stop("The number of trait values does not match the number of tree tips!")
+}
+
+conttrait <- contMap(sptree, bsr, plot = F)
+conttrait$tree$tip.label <- rep("", length(sptree$tip.label))
+conttrait$cols[] <- viridis(length(conttrait$cols))
+
+svg(file.path(out,"contMap_tree_sexual.svg"), width = 10, height = 10)
+
+plot(conttrait,
+     type = "fan",
+     outline = FALSE,
+     fsize = 0,
+     lwd = 12,
+     leg.txt = "Body size ratio (sexual dimorphism)")
+
+dev.off()
+```
+
+##Group size
+
+```{r}
+sptree <- cl_rumsptimetr
+sort_dnds_traits <- dnds_traits[match(sptree$tip.label, dnds_traits$species),]
+
+groupsize <- as.numeric(sort_dnds_traits$log_Group_size_mean)
+names(groupsize) <- sptree$tip.label
+if (any(is.na(groupsize))) {
+  stop("The number of trait values does not match the number of tree tips!")
+}
+
+conttrait <- contMap(sptree, groupsize, plot = F)
+conttrait$tree$tip.label <- rep("", length(sptree$tip.label))
+conttrait$cols[] <- viridis(length(conttrait$cols))
+
+svg(file.path(out,"contMap_tree_groupsize.svg"), width = 10, height = 10)
+
+plot(conttrait,
+     type = "fan",
+     outline = FALSE,
+     fsize = 0,
+     lwd = 12,
+     leg.txt = "Group size")
+
+dev.off()
+```
+
+##Longevity
+
+```{r}
+sptree <- cl_rumsptimetr
+sort_dnds_traits <- dnds_traits[match(sptree$tip.label, dnds_traits$species),]
+
+longevity <- as.numeric(sort_dnds_traits$log_Longevity_years)
+names(longevity) <- sptree$tip.label
+if (any(is.na(longevity))) {
+  stop("The number of trait values does not match the number of tree tips!")
+}
+
+conttrait <- contMap(sptree, longevity, plot = F)
+conttrait$tree$tip.label <- rep("", length(sptree$tip.label))
+conttrait$cols[] <- viridis(length(conttrait$cols))
+
+svg(file.path(out,"contMap_tree_longevity.svg"), width = 10, height = 10)
+
+plot(conttrait,
+     type = "fan",
+     outline = FALSE,
+     fsize = 0,
+     lwd = 12,
+     leg.txt = "Longevity (yrs)")
+
+dev.off()
+```

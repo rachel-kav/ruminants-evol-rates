@@ -1,0 +1,41 @@
+ Family: gaussian 
+  Links: mu = identity 
+Formula: log_Loadings ~ Body_size_g + Generation_time_years + Longevity_years + Chromosome_number + Heterozygosity + Group_size_mean + Body_size_ratio + Domesticated + (1 | gr(phylo, cov = V)) 
+   Data: data (Number of observations: 51) 
+  Draws: 4 chains, each with iter = 50000; warmup = 25000; thin = 2;
+         total post-warmup draws = 50000
+
+Multilevel Hyperparameters:
+~phylo (Number of levels: 51) 
+              Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+sd(Intercept)     1.27      0.27     0.61     1.71 1.00     2012     5876
+
+Regression Coefficients:
+                      Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS
+Intercept                -0.17      0.57    -1.33     0.98 1.00    24621
+Body_size_g              -0.18      0.20    -0.59     0.22 1.00    25884
+Generation_time_years     0.33      0.13     0.07     0.58 1.00    21285
+Longevity_years          -0.16      0.13    -0.41     0.08 1.00    17939
+Chromosome_number        -0.19      0.11    -0.41     0.03 1.00    36582
+Heterozygosity           -0.21      0.11    -0.42    -0.00 1.00    21576
+Group_size_mean           0.15      0.17    -0.18     0.50 1.00    14100
+Body_size_ratio          -0.09      0.14    -0.36     0.19 1.00    11406
+Domesticated              1.28      0.38     0.53     2.03 1.00    24732
+                      Tail_ESS
+Intercept                17748
+Body_size_g              38032
+Generation_time_years    37829
+Longevity_years          37738
+Chromosome_number        40601
+Heterozygosity           35934
+Group_size_mean           3978
+Body_size_ratio          18136
+Domesticated             33423
+
+Further Distributional Parameters:
+      Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+sigma     0.28      0.19     0.03     0.73 1.01      589      356
+
+Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
+and Tail_ESS are effective sample size measures, and Rhat is the potential
+scale reduction factor on split chains (at convergence, Rhat = 1).

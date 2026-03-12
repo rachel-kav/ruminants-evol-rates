@@ -1,0 +1,91 @@
+# macOS
+**/.DS_Store
+
+# R
+Rplots.pdf
+.Rhistory
+.RData
+.Rproj.user/
+
+# renv (library is local, renv.lock is tracked)
+renv/library/
+renv/staging/
+renv/cellar/
+
+# External tools
+erable
+pamlX.app/
+
+# Not for public repo
+CLAUDE.md
+.github/
+literature/
+old_ruminants/
+pics/
+
+# Archived/superseded scripts and data
+ruminants_project/scripts/outoforder/
+ruminants_project/data/outoforder/
+ruminants_project/outputs/outoforder/
+
+# Log files
+*.log
+
+# Large intermediate/reproducible data
+ruminants_project/data/paml_output/
+ruminants_project/data/clean-paml-output-ruminants-23.07.25/
+ruminants_project/data/dn_mat/
+ruminants_project/data/ds_mat/
+ruminants_project/data/dn_trees/
+ruminants_project/data/ds_trees/
+ruminants_project/data/dn_erable_output/
+ruminants_project/data/ds_erable_output/
+ruminants_project/data/dn_erable_output_16.09/
+ruminants_project/data/ds_erable_output_16.09/
+ruminants_project/data/input_data/
+ruminants_project/data/clockstarx_results/
+ruminants_project/data/10K.windows.aln.tree/
+
+# Large R objects (reproducible from pipeline)
+ruminants_project/data/ruminants_trees.Rdata
+ruminants_project/data/dnds_trees.Rdata
+ruminants_project/data/dnds_filtered_trees.Rdata
+ruminants_project/data/dnds_ratio_trees.Rdata
+ruminants_project/data/wildtrs.Rdata
+ruminants_project/data/kegg_bta_cache.rds
+ruminants_project/data/stand_unroot_rumsptimetr.nwk
+ruminants_project/data/wld_*.csv
+ruminants_project/data/clean_dnds_trees.Rdata
+
+# All figures (reproducible from scripts)
+*.pdf
+*.svg
+*.png
+*.jpeg
+*.jpg
+*.xml
+
+# R binary objects in outputs (reproducible)
+ruminants_project/outputs/**/*.rds
+ruminants_project/outputs/**/*.RData
+ruminants_project/outputs/**/*.Rdata
+
+# Old output directories
+ruminants_project/outputs/15.9_outputs/
+ruminants_project/outputs/clockstarx_16.09.25/
+ruminants_project/outputs/clockstarx_29.07.25/
+ruminants_project/outputs/clockstarx_july/
+ruminants_project/outputs/trs_outputs_6.10/
+ruminants_project/outputs/ig_outputs_28.11/
+ruminants_project/outputs/figs/
+ruminants_project/outputs/clean_dnds_trees.Rdata
+
+# Stale root-level files
+dnds_unmapped_transcripts.txt
+extract_results_only.R
+fanconi.png
+bayes_dom*.log
+bayes_pcs_log.txt
+exp1.log
+output.log
+.git-backup/
