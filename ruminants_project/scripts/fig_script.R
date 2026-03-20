@@ -95,6 +95,6 @@ gc <- ggplot(gc_df, aes(x = chromosome, y = mean_GC)) +
 
 plot <- len + rtt + gc + plot_layout(ncol = 3)
 
-ggsave(plot, file = "ruminants_project/outputs/chr_fig.svg", width=6, height=12)
+ggsave(plot, file = "ruminants_project/outputs/fig/chr_fig.svg", width=6, height=12)
 
-ggsave(plot, file = "ruminants_project/outputs/chr_fig.png", width=8, height=12)
+ggsave(plot, file = "ruminants_project/outputs/fig/chr_fig.png", width=8, height=12)

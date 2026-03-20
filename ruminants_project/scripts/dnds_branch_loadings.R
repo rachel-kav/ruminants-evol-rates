@@ -49,11 +49,11 @@ for (i in 1:6) {
     coord_flip()
 
   ggsave(
-    filename = paste0("ruminants_project/outputs/PC/dnds_branch_loadings_PC", i, ".pdf"),
+    filename = paste0("ruminants_project/outputs/fig/dnds_branch_loadings_PC", i, ".pdf"),
     plot = p, width = 8, height = 6
   )
   ggsave(
-    filename = paste0("ruminants_project/outputs/PC/dnds_branch_loadings_PC", i, ".jpg"),
+    filename = paste0("ruminants_project/outputs/fig/dnds_branch_loadings_PC", i, ".jpg"),
     plot = p, width = 8, height = 6
   )
 }

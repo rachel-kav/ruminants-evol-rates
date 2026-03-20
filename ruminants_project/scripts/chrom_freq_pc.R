@@ -49,7 +49,7 @@ chrompcdnhigh_ord <- chrompcdnhigh[chrom_order, ]
 chrompcdnlow_ord  <- chrompcdnlow[chrom_order, ]
 
 # Top 20% - log p-value heatmap
-svg("ruminants_project/outputs/pheatmap_dom_top.svg", width = 3, height = 12)
+svg("ruminants_project/outputs/fig/pheatmap_dom_top.svg", width = 3, height = 12)
 pheatmap(
     log(chrompcdnhigh_ord + 1e-6),
     cluster_rows = FALSE,
@@ -65,7 +65,7 @@ dev.off()
 sig_high <- chrompcdnhigh_ord <= 0.05
 sig_high_num <- matrix(as.numeric(sig_high), nrow = nrow(sig_high), dimnames = dimnames(sig_high))
 
-svg("ruminants_project/outputs/pheatmap_dom_top_sig.svg", width = 10, height = 10)
+svg("ruminants_project/outputs/fig/pheatmap_dom_top_sig.svg", width = 10, height = 10)
 pheatmap(
     sig_high_num,
     cluster_rows = FALSE,
@@ -80,7 +80,7 @@ pheatmap(
 dev.off()
 
 # Bottom 20% - log p-value heatmap
-svg("ruminants_project/outputs/pheatmap_dom_low.svg", width = 4, height = 12)
+svg("ruminants_project/outputs/fig/pheatmap_dom_low.svg", width = 4, height = 12)
 pheatmap(
     log(chrompcdnlow_ord + 1e-6),
     cluster_rows = FALSE,
@@ -96,7 +96,7 @@ dev.off()
 sig_low <- chrompcdnlow_ord <= 0.05
 sig_low_num <- matrix(as.numeric(sig_low), nrow = nrow(sig_low), dimnames = dimnames(sig_low))
 
-svg("ruminants_project/outputs/pheatmap_dom_low_sig.svg", width = 10, height = 10)
+svg("ruminants_project/outputs/fig/pheatmap_dom_low_sig.svg", width = 10, height = 10)
 pheatmap(
     sig_low_num,
     cluster_rows = FALSE,

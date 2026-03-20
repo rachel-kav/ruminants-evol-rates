@@ -1,9 +1,9 @@
 
 library(ape)
 
-setwd("/Users/macbook/Desktop/Phylogenetics/ruminants/ruminants_project")
+setwd("/Users/qjs599/Desktop/ruminants")
 
-trees <- "data/dnds_filtered_trees.Rdata"
+trees <- "ruminants_project/data/dnds_filtered_trees.Rdata"
 load(trees)
 ratio_trees <- list()
 

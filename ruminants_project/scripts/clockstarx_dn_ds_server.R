@@ -1,11 +1,11 @@
 library(ape)
 library(ClockstaRX)
 
-setwd("/home/rachel/ruminants_paml/clockstarx")
-output_dir <- "outputs"
+setwd("/Users/qjs599/Desktop/ruminants")
+output_dir <- "ruminants_project/outputs"
 
-load("data/alltrs.Rdata")
-rumsptimetr <- read.tree("data/rumsptimetr.nwk")
+load("ruminants_project/data/alltrs.Rdata")
+rumsptimetr <- read.tree("ruminants_project/data/rumsptimetr.nwk")
 rum_unroot <- unroot(rumsptimetr)
 
 # Clean branch lengths: floor negatives/zeros (needed for log), cap extremes

@@ -80,6 +80,18 @@ ruminants_project/outputs/ig_outputs_28.11/
 ruminants_project/outputs/figs/
 ruminants_project/outputs/clean_dnds_trees.Rdata
 
+# Imputed PC CSVs (reproducible from impute_traits.R)
+ruminants_project/outputs/PC/
+
+# Generated documents
+*.docx
+
+# Reference doc script
+ruminants_project/scripts/create_reference_doc.R
+
+# Working copies of trait data
+*_LB copy*
+
 # Stale root-level files
 dnds_unmapped_transcripts.txt
 extract_results_only.R

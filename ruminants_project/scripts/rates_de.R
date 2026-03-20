@@ -82,7 +82,7 @@ if (is.matrix(tip_rates) || (is.array(tip_rates) && length(dim(tip_rates))==2)) 
 
   # show and save
   print(p)
-  ggsave("tip_rates_violins.png", plot = p, width = 8, height = max(6, length(species_order)*0.2), dpi = 300)
+  ggsave("ruminants_project/outputs/fig/tip_rates_violins.png", plot = p, width = 8, height = max(6, length(species_order)*0.2), dpi = 300)
 } else {
   stop("`tip_rates` must be a matrix or 2D array with terminal tips as rows")
 }

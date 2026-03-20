@@ -7,7 +7,7 @@ library(circlize)
 
 setwd("/Users/qjs599/Desktop/ruminants")
 
-output_dir <- "ruminants_project/outputs/enrich"
+output_dir <- "ruminants_project/outputs/fig"
 
 # ── Load data ────────────────────────────────────────────────────────────────
 
@@ -24,7 +24,7 @@ cat("Total transcripts in analysis:", length(gene_names), "\n")
 
 # ── Get Fanconi ENTREZ IDs from enrichment result ────────────────────────────
 
-enrich_results <- readRDS("ruminants_project/outputs/enrich_results_20pct.rds")
+enrich_results <- readRDS("ruminants_project/outputs/enrich/enrich_results_20pct.rds")
 fanconi_entrez <- enrich_results[["PC1"]]$top@result %>%
   filter(ID == "bta03460") %>%
   pull(geneID) %>%

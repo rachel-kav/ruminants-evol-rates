@@ -4,7 +4,7 @@ library(tidyverse)
 output_dir <- "ruminants_project/outputs"
 pcs <- paste0("PC", 1:6)
 
-enrich_results <- readRDS(file.path(output_dir, "enrich_results_20pct.rds"))
+enrich_results <- readRDS(file.path(output_dir, "enrich", "enrich_results_20pct.rds"))
 
 # Extract significant results from top and bottom 20% across all PCs
 dot_rows <- list()
@@ -48,26 +48,35 @@ dot_both <- bind_rows(dot_top, dot_bot) %>%
 cat("Plotting", nrow(dot_both), "pathways\n")
 
 p <- ggplot(dot_both, aes(x = GeneRatio_num, y = Description)) +
-  geom_point(aes(size = Count, colour = p.adjust, shape = Direction)) +
+  geom_point(aes(size = Count, colour = p.adjust, shape = Direction), stroke = 1.5) +
   scale_colour_viridis_c(direction = -1, name = "Adjusted\np-value",
                          option = "viridis",
-                         labels = scales::scientific) +
-  scale_shape_manual(values = c("Top 20%" = 17, "Bottom 20%" = 16),
-                     name = "Direction") +
-  scale_size_continuous(name = "Gene count", range = c(3, 10)) +
+                         labels = function(x) {
+                           exp <- floor(log10(x))
+                           coef <- x / 10^exp
+                           parse(text = paste0(round(coef, 1), " %*% 10^", exp))
+                         }) +
+  scale_shape_manual(values = c("Top 20%" = 6, "Bottom 20%" = 17),
+                     name = "Direction",
+                     guide = guide_legend(override.aes = list(size = 5))) +
+  scale_size_continuous(name = "Gene count", range = c(3, 10),
+                       guide = guide_legend(override.aes = list(shape = 17))) +
   labs(x = "Gene ratio", y = NULL) +
   theme_minimal() +
   guides(colour = guide_colourbar(barwidth = unit(0.4, "cm"))) +
-  theme(axis.text.y = element_text(size = 12),
-        axis.text.x = element_text(size = 11),
-        axis.title.x = element_text(size = 12),
-        legend.text = element_text(size = 10),
-        legend.title = element_text(size = 12),
-        legend.position = "right")
+  theme(text = element_text(colour = "black"),
+        axis.text.y = element_text(size = 14, colour = "black"),
+        axis.text.x = element_text(size = 14, colour = "black"),
+        axis.title.x = element_text(size = 16, colour = "black"),
+        legend.text = element_text(size = 14, colour = "black"),
+        legend.title = element_text(size = 15, colour = "black"),
+        legend.position = "right",
+        plot.margin = margin(t = 15, r = 5, b = 5, l = 5)) +
+  coord_cartesian(clip = "off")
 
-ggsave(file.path(output_dir, "enrich", "dotplot_dnds.svg"),
+ggsave(file.path(output_dir, "fig", "dotplot_dnds.svg"),
        plot = p, width = 10, height = 10)
-ggsave(file.path(output_dir, "enrich", "dotplot_dnds.pdf"),
+ggsave(file.path(output_dir, "fig", "dotplot_dnds.pdf"),
        plot = p, width = 10, height = 10)
 
 cat("Saved to", file.path(output_dir, "enrich", "dotplot_dnds.svg"), "\n")

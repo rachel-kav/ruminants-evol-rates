@@ -1,21 +1,84 @@
 # Plot Bayesian regression coefficients — full sample, WITH domestication
+# Loads brmsfit .rds objects to extract complete diagnostics (pd, Rhat, ESS, R²)
 library(tidyverse)
 library(patchwork)
+library(brms)
+library(bayestestR)
 
 output_dir <- "ruminants_project/outputs/"
 bayes_dir  <- file.path(output_dir, "domestication_bayes")
-pc_dir     <- file.path(bayes_dir, "PC")
+exp1_dir   <- file.path(output_dir, "domestication_bayes_exp1")
 
-# ── Load rate-level coefficients ─────────────────────────────────────────────
+# ── Helper: extract complete coefficients from brmsfit ───────────────────────
 
-rate_coefs <- read.csv(file.path(bayes_dir, "rate_coefficients_dom.csv"))
+extract_full_results <- function(fit, model_name) {
+  fe <- as.data.frame(fixef(fit))
+  fe$Parameter <- rownames(fe)
+  fe$model <- model_name
 
-# Replace dN and dS with exp1 coefficients
-exp1_dir <- file.path(output_dir, "domestication_bayes_exp1")
-exp1_rate_coefs <- read.csv(file.path(exp1_dir, "rate_coefficients_dom.csv"))
-rate_coefs <- rate_coefs %>%
-  filter(!model %in% c("dn_rate_dom", "ds_rate_dom")) %>%
-  bind_rows(exp1_rate_coefs %>% filter(model %in% c("dn_rate_dom", "ds_rate_dom")))
+  s <- summary(fit)$fixed
+  fe$Rhat     <- s[fe$Parameter, "Rhat"]
+  fe$Bulk_ESS <- s[fe$Parameter, "Bulk_ESS"]
+  fe$Tail_ESS <- s[fe$Parameter, "Tail_ESS"]
+
+  r2 <- tryCatch(bayes_R2(fit), error = function(e) NA)
+  if (is.data.frame(r2)) {
+    fe$Bayes_R2 <- r2$Estimate[1]
+  } else if (is.numeric(r2)) {
+    fe$Bayes_R2 <- r2[1]
+  } else {
+    fe$Bayes_R2 <- NA
+  }
+
+  pd <- tryCatch(as.data.frame(p_direction(fit)), error = function(e) NULL)
+  if (!is.null(pd)) {
+    fe <- merge(fe, pd[, c("Parameter", "pd")], by = "Parameter", all.x = TRUE)
+  } else {
+    fe$pd <- NA
+  }
+
+  fe
+}
+
+# ── Load brmsfit .rds and extract coefficients ───────────────────────────────
+
+# Rate-level: dnds/ig from main dir, dn/ds from exp1 dir
+rate_rds <- list(
+  dnds_rate_dom = file.path(bayes_dir, "dnds_rate_dom_brmsfit.rds"),
+  ig_rate_dom   = file.path(bayes_dir, "ig_rate_dom_brmsfit.rds"),
+  dn_rate_dom   = file.path(exp1_dir, "dn_rate_dom_brmsfit.rds"),
+  ds_rate_dom   = file.path(exp1_dir, "ds_rate_dom_brmsfit.rds")
+)
+
+cat("Extracting rate-level coefficients from .rds files...\n")
+rate_coefs <- bind_rows(lapply(names(rate_rds), function(nm) {
+  cat("  Loading", nm, "...\n")
+  fit <- readRDS(rate_rds[[nm]])
+  extract_full_results(fit, nm)
+}))
+
+write.csv(rate_coefs, file.path(exp1_dir, "rate_coefficients_dom.csv"), row.names = FALSE)
+
+# PC-level: exp1 replacements for ig_PC1, ig_PC3, ig_PC4, dnds_PC1, dnds_PC2
+pc_rds <- list(
+  dnds_PC1_dom = file.path(exp1_dir, "PC", "dnds_PC1_dom_brmsfit.rds"),
+  dnds_PC2_dom = file.path(exp1_dir, "PC", "dnds_PC2_dom_brmsfit.rds"),
+  dnds_PC3_dom = file.path(bayes_dir, "PC", "dnds_PC3_dom_brmsfit.rds"),
+  dnds_PC4_dom = file.path(bayes_dir, "PC", "dnds_PC4_dom_brmsfit.rds"),
+  ig_PC1_dom   = file.path(exp1_dir, "PC", "ig_PC1_dom_brmsfit.rds"),
+  ig_PC2_dom   = file.path(bayes_dir, "PC", "ig_PC2_dom_brmsfit.rds"),
+  ig_PC3_dom   = file.path(exp1_dir, "PC", "ig_PC3_dom_brmsfit.rds"),
+  ig_PC4_dom   = file.path(exp1_dir, "PC", "ig_PC4_dom_exp1_brmsfit.rds")
+)
+
+cat("Extracting PC-level coefficients from .rds files...\n")
+pc_coefs <- bind_rows(lapply(names(pc_rds), function(nm) {
+  cat("  Loading", nm, "...\n")
+  fit <- readRDS(pc_rds[[nm]])
+  extract_full_results(fit, nm)
+}))
+
+write.csv(pc_coefs, file.path(exp1_dir, "pc_coefficients_dom.csv"), row.names = FALSE)
 
 # Predictor order: Domesticated at top, then match main model order
 predictor_order <- c(
@@ -24,33 +87,6 @@ predictor_order <- c(
   "Chromosome_number", "Longevity_years", "Generation_time_years", "Body_size_g"
 )
 
-rate_coefs <- rate_coefs %>%
-  filter(Parameter != "Intercept") %>%
-  mutate(
-    Parameter = factor(Parameter, levels = predictor_order),
-    model = factor(model, levels = c("ig_rate_dom", "dnds_rate_dom", "dn_rate_dom", "ds_rate_dom"))
-  )
-
-# ── Load PC-level coefficients ───────────────────────────────────────────────
-
-pc_coefs <- read.csv(file.path(pc_dir, "pc_coefficients_dom.csv"))
-
-# Replace specified PC rows with exp1 coefficients (better convergence)
-exp1_pc_dir <- file.path(output_dir, "domestication_bayes_exp1", "PC")
-ig_pc1_coefs   <- read.csv(file.path(exp1_pc_dir, "ig_PC1_dom_coefficients.csv"))
-ig_pc3_coefs   <- read.csv(file.path(exp1_pc_dir, "ig_PC3_dom_coefficients.csv"))
-ig_pc4_coefs   <- read.csv(file.path(exp1_pc_dir, "ig_PC4_dom_exp1_coefficients.csv"))
-dnds_pc1_coefs <- read.csv(file.path(exp1_pc_dir, "dnds_PC1_dom_coefficients.csv"))
-dnds_pc2_coefs <- read.csv(file.path(exp1_pc_dir, "dnds_PC2_dom_coefficients.csv"))
-
-pc_coefs <- pc_coefs %>%
-  filter(!model %in% c("ig_PC1_dom", "ig_PC3_dom", "ig_PC4_dom", "dnds_PC1_dom", "dnds_PC2_dom")) %>%
-  bind_rows(ig_pc1_coefs, ig_pc3_coefs, ig_pc4_coefs, dnds_pc1_coefs, dnds_pc2_coefs)
-
-pc_coefs <- pc_coefs %>%
-  filter(Parameter != "Intercept") %>%
-  mutate(Parameter = factor(Parameter, levels = predictor_order))
-
 # ── Save combined plot coefficients ─────────────────────────────────────────
 
 plot_coefs <- bind_rows(
@@ -58,9 +94,39 @@ plot_coefs <- bind_rows(
   pc_coefs   %>% filter(Parameter != "Intercept")
 )
 
-write.csv(plot_coefs,
-          file.path(file.path(output_dir, "domestication_bayes_exp1"), "plot_coefficients_combined.csv"),
-          row.names = FALSE)
+write.csv(plot_coefs, file.path(exp1_dir, "plot_coefficients_combined.csv"), row.names = FALSE)
+
+# ── Diagnostics summary (from correct source per model) ──────────────────────
+
+# Use main-run diagnostics for models taken from domestication_bayes/,
+# exp1 diagnostics for models taken from domestication_bayes_exp1/
+main_diag <- read.csv(file.path(bayes_dir, "diagnostics_summary_dom.csv"))
+exp1_diag <- read.csv(file.path(exp1_dir, "diagnostics_summary_dom.csv"))
+
+main_models <- c("dnds_rate_dom", "ig_rate_dom", "ig_PC2_dom", "dnds_PC3_dom", "dnds_PC4_dom")
+exp1_models <- c("dn_rate_dom", "ds_rate_dom", "ig_PC1_dom", "ig_PC3_dom", "ig_PC4_dom",
+                 "dnds_PC1_dom", "dnds_PC2_dom")
+
+diag_summary <- bind_rows(
+  main_diag %>% filter(model %in% main_models),
+  exp1_diag %>% filter(model %in% exp1_models)
+)
+write.csv(diag_summary, file.path(exp1_dir, "diagnostics_combined_dom.csv"), row.names = FALSE)
+
+cat("Complete coefficient CSVs saved to", exp1_dir, "\n")
+
+# ── Prepare for plotting ─────────────────────────────────────────────────────
+
+rate_coefs <- rate_coefs %>%
+  filter(Parameter != "Intercept") %>%
+  mutate(
+    Parameter = factor(Parameter, levels = predictor_order),
+    model = factor(model, levels = c("ig_rate_dom", "dnds_rate_dom", "dn_rate_dom", "ds_rate_dom"))
+  )
+
+pc_coefs <- pc_coefs %>%
+  filter(Parameter != "Intercept") %>%
+  mutate(Parameter = factor(Parameter, levels = predictor_order))
 
 # Split into dnds and ig
 pc_dnds <- pc_coefs %>%

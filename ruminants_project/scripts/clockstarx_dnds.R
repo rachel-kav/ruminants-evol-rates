@@ -5,11 +5,11 @@ library(phylolm)
 library(devtools)
 library(ClockstaRX)
 
-setwd("/Users/macbook/Desktop/Phylogenetics/ruminants/ruminants_project")
-output_dir <-  "outputs"
+setwd("/Users/qjs599/Desktop/ruminants")
+output_dir <- "ruminants_project/outputs"
 
-ruminants_trees <- load("data/dnds_ratio_trees.Rdata")
-rumsptimetr <- read.tree("data/rumsptimetr.nwk")
+ruminants_trees <- load("ruminants_project/data/dnds_ratio_trees.Rdata")
+rumsptimetr <- read.tree("ruminants_project/data/rumsptimetr.nwk")
 
 #remove outgroup
 dnds_trees <- lapply(ratio_trees, function(tree) {

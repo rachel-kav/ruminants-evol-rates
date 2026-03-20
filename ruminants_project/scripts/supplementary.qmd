@@ -1,0 +1,233 @@
+---
+title: "Supplementary Information"
+format:
+  docx:
+    reference-doc: reference_doc.docx
+    toc: false
+    number-sections: false
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+library(tidyverse)
+library(flextable)
+
+base <- "/Users/qjs599/Desktop/ruminants/ruminants_project"
+
+# Default flextable formatting: Times New Roman, 9pt, black, with borders
+set_flextable_defaults(
+  font.family = "Times New Roman",
+  font.size = 9,
+  font.color = "black",
+  border.color = "black",
+  padding.top = 2, padding.bottom = 2,
+  padding.left = 3, padding.right = 3
+)
+
+# Helper: styled flextable with box borders
+fmt_table <- function(df, caption = NULL) {
+  ft <- flextable(df) %>%
+    theme_box() %>%
+    font(fontname = "Times New Roman", part = "all") %>%
+    fontsize(size = 9, part = "all") %>%
+    color(color = "black", part = "all") %>%
+    bold(part = "header") %>%
+    autofit()
+  if (!is.null(caption)) {
+    ft <- set_caption(ft, caption)
+  }
+  ft
+}
+
+fig_num <- 0
+tab_num <- 0
+```
+
+# Supplementary File 1: Trait variables
+
+```{r s1-traits}
+trait_table <- tibble(
+  Variable = c(
+    "Body size",
+    "Generation time",
+    "Longevity",
+    "Chromosome number",
+    "Heterozygosity",
+    "Group size",
+    "Body size ratio",
+    "Domesticated"
+  ),
+  Description = c(
+    "Adult body mass",
+    "Average age at first reproduction",
+    "Maximum recorded lifespan",
+    "Haploid chromosome number (2n)",
+    "Genome-wide heterozygosity",
+    "Mean social group size",
+    "Male-to-female body mass ratio (sexual size dimorphism)",
+    "Binary: domesticated (goat, sheep, yak, cattle, reindeer) vs wild"
+  ),
+  Unit = c("grams", "years", "years", "count", "proportion", "count", "ratio", "binary"),
+  Transformation = c(
+    "log", "log", "log", "none", "log", "log", "log", "none"
+  ),
+  Source = c(
+    "Jones et al. 2009 (PanTHERIA)",
+    "Jones et al. 2009 (PanTHERIA)",
+    "Jones et al. 2009 (PanTHERIA)",
+    "Ensembl genome annotations",
+    "Feng et al. 2020; genomic estimates",
+    "Jones et al. 2009 (PanTHERIA)",
+    "Jones et al. 2009 (PanTHERIA)",
+    "Literature"
+  )
+)
+
+fmt_table(trait_table, caption = "Table S1. Trait variables used in Bayesian phylogenetic regressions. All continuous traits except chromosome number were log-transformed prior to analysis. Missing values were imputed using multiple imputation (mice package, predictive mean matching).")
+```
+
+\newpage
+
+# Supplementary File 2: Principal component branch loadings
+
+Branch loading plots showing the contribution of each branch to principal components of evolutionary rate variation. Colours indicate the magnitude and direction of branch loadings on each PC axis.
+
+## dN/dS branch loadings
+
+```{r s2-dnds-branch-loadings, results='asis'}
+fig_counter <- 1
+for (i in 1:6) {
+  img_path <- file.path(base, "outputs/PC", sprintf("dnds_branch_loadings_PC%d.jpg", i))
+  if (file.exists(img_path)) {
+    cat(sprintf("\n**Figure S%d.** dN/dS PC%d branch loadings. Colours indicate the magnitude and direction of branch contributions to PC%d.\n\n", fig_counter, i, i))
+    cat(knitr::knit_child(text = sprintf('```{r, echo=FALSE, out.width="100%%"}\nknitr::include_graphics("%s")\n```', img_path), quiet = TRUE))
+    cat("\n\n")
+    fig_counter <- fig_counter + 1
+  }
+}
+```
+
+\newpage
+
+## Intergenic branch loadings
+
+```{r s2-ig-branch-loadings, results='asis'}
+for (i in 1:4) {
+  img_path <- file.path(base, "outputs/PC", sprintf("ig_branch_loadings_PC%d.jpg", i))
+  if (file.exists(img_path)) {
+    cat(sprintf("\n**Figure S%d.** IG PC%d branch loadings. Colours indicate the magnitude and direction of branch contributions to PC%d.\n\n", fig_counter, i, i))
+    cat(knitr::knit_child(text = sprintf('```{r, echo=FALSE, out.width="100%%"}\nknitr::include_graphics("%s")\n```', img_path), quiet = TRUE))
+    cat("\n\n")
+    fig_counter <- fig_counter + 1
+  }
+}
+```
+
+\newpage
+
+# Supplementary File 3: Enriched KEGG pathways
+
+Over-representation analysis (ORA) results for KEGG pathways enriched among genes with the highest and lowest PC loadings on dN/dS principal components. Only PC1 yielded significant enrichment results.
+
+```{r s3-pathways}
+pathways <- read.csv(file.path(base, "outputs/enrich/dnds_pathways_detailed.csv"))
+
+pathways_clean <- pathways %>%
+  select(Threshold = Percentage, PC, Direction,
+         ID, Pathway = Description,
+         Ratio = GeneRatio, padj = p.adjust,
+         N = Count, Genes = Gene_Symbols) %>%
+  mutate(padj = signif(padj, 3))
+```
+
+```{r s3-table-20}
+d <- pathways_clean %>%
+  filter(Threshold == "20%") %>%
+  select(-Threshold)
+
+fmt_table(d, caption = "Table S2. KEGG pathways enriched among the top and bottom 20% of gene loadings on dN/dS PCs. padj = Benjamini-Hochberg adjusted p-value; N = gene count; Ratio = genes in set / total genes tested.") %>%
+  width(j = "Genes", width = 2.5) %>%
+  width(j = "Pathway", width = 1.5)
+```
+
+\newpage
+
+```{r s3-table-10}
+d <- pathways_clean %>%
+  filter(Threshold == "10%") %>%
+  select(-Threshold)
+
+fmt_table(d, caption = "Table S3. KEGG pathways enriched among the top and bottom 10% of gene loadings on dN/dS PCs. padj = Benjamini-Hochberg adjusted p-value; N = gene count; Ratio = genes in set / total genes tested.") %>%
+  width(j = "Genes", width = 2.5) %>%
+  width(j = "Pathway", width = 1.5)
+```
+
+\newpage
+
+```{r s3-table-5}
+d <- pathways_clean %>%
+  filter(Threshold == "5%") %>%
+  select(-Threshold)
+
+fmt_table(d, caption = "Table S4. KEGG pathways enriched among the top and bottom 5% of gene loadings on dN/dS PCs. padj = Benjamini-Hochberg adjusted p-value; N = gene count; Ratio = genes in set / total genes tested.") %>%
+  width(j = "Genes", width = 2.5) %>%
+  width(j = "Pathway", width = 1.5)
+```
+
+\newpage
+
+# Supplementary File 4: Bayesian phylogenetic regression results
+
+Posterior estimates from Bayesian phylogenetic regressions of evolutionary rates on life-history traits including domestication as a covariate. Priors: Laplace(0, 0.5) on rate-level coefficients; Laplace(0, 1) on PC-level coefficients; Student-t(3, 0, 1) on phylogenetic SD; Student-t(3, 0, 10) on residual sigma (exponential(1) for exp1 models). MCMC: 50,000 iterations, 25,000 warmup, thin = 2, adapt_delta = 0.999.
+
+```{r s4-rate-dom-coefficients}
+rate_dom <- read.csv(file.path(base, "outputs/domestication_bayes_exp1/rate_coefficients_dom.csv"))
+
+d <- rate_dom %>%
+  filter(Parameter != "Intercept") %>%
+  mutate(across(c(Estimate, Est.Error, Q2.5, Q97.5), ~round(., 3)),
+         pd = round(pd, 3), Rhat = round(Rhat, 3),
+         Bulk_ESS = round(Bulk_ESS), Tail_ESS = round(Tail_ESS),
+         Bayes_R2 = round(Bayes_R2, 3)) %>%
+  select(Model = model, Parameter, Est. = Estimate, SE = Est.Error,
+         `2.5%` = Q2.5, `97.5%` = Q97.5, pd,
+         Rhat, `B.ESS` = Bulk_ESS, `T.ESS` = Tail_ESS, `R²` = Bayes_R2)
+
+fmt_table(d, caption = "Table S5. Posterior coefficient estimates for rate-level Bayesian phylogenetic regressions including domestication. Models: dN/dS, IG, dN, and dS rates. pd = probability of direction; B.ESS/T.ESS = bulk/tail effective sample size; R² = Bayesian R².")
+```
+
+\newpage
+
+```{r s4-pc-dom-coefficients}
+pc_dom <- read.csv(file.path(base, "outputs/domestication_bayes_exp1/pc_coefficients_dom.csv"))
+
+d <- pc_dom %>%
+  filter(Parameter != "Intercept") %>%
+  mutate(across(c(Estimate, Est.Error, Q2.5, Q97.5), ~round(., 3)),
+         pd = round(pd, 3), Rhat = round(Rhat, 3),
+         Bulk_ESS = round(Bulk_ESS), Tail_ESS = round(Tail_ESS),
+         Bayes_R2 = round(Bayes_R2, 3)) %>%
+  select(Model = model, Parameter, Est. = Estimate, SE = Est.Error,
+         `2.5%` = Q2.5, `97.5%` = Q97.5, pd,
+         Rhat, `B.ESS` = Bulk_ESS, `T.ESS` = Tail_ESS, `R²` = Bayes_R2)
+
+fmt_table(d, caption = "Table S6. Posterior coefficient estimates for PC-level Bayesian phylogenetic regressions including domestication. dN/dS PCs 1-4 and IG PCs 1-4. Exp1 sigma prior (exponential(1)) used for models with convergence issues (ig_PC1, ig_PC3, ig_PC4, dnds_PC1, dnds_PC2). pd = probability of direction; B.ESS/T.ESS = bulk/tail effective sample size; R² = Bayesian R².")
+```
+
+\newpage
+
+```{r s4-diagnostics}
+diag_dom <- read.csv(file.path(base, "outputs/domestication_bayes_exp1/diagnostics_combined_dom.csv"))
+
+d <- diag_dom %>%
+  mutate(across(c(max_Rhat), ~round(., 3)),
+         across(c(min_Bulk_ESS, min_Tail_ESS), ~round(.))) %>%
+  select(Model = model, `Max Rhat` = max_Rhat,
+         `Min B.ESS` = min_Bulk_ESS, `Min T.ESS` = min_Tail_ESS,
+         Div. = n_divergences)
+
+fmt_table(d, caption = "Table S7. MCMC diagnostic summaries for all Bayesian models with domestication covariate. Div. = number of divergent transitions; B.ESS/T.ESS = bulk/tail effective sample size.")
+```

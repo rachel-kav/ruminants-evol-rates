@@ -4,11 +4,11 @@ library(tidyverse)
 library(phylolm)
 library(ClockstaRX)
 
-setwd("/home/rachel/ruminants_paml/clockstarx")
-output_dir <-"outputs/trs_outputs"
+setwd("/Users/qjs599/Desktop/ruminants")
+output_dir <- "ruminants_project/outputs/trs_outputs"
 
-ruminants_trees <- load("data/alltrs.Rdata")
-rumsptimetr <- read.tree("data/rumsptimetr.nwk")
+ruminants_trees <- load("ruminants_project/data/alltrs.Rdata")
+rumsptimetr <- read.tree("ruminants_project/data/rumsptimetr.nwk")
 rum_unroot <- unroot(rumsptimetr)
 
 dndstrs <- dntrs
