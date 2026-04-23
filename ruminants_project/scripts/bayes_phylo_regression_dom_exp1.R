@@ -144,10 +144,17 @@ prepare_pc_data <- function(csv_path, V_mat) {
   continuous_traits <- c("Body_size_g", "Generation_time_years", "Longevity_years",
                          "Chromosome_number", "Heterozygosity", "Group_size_mean",
                          "Body_size_ratio")
+  log_prefixed <- c("log_Body_size_g", "log_Generation_time_years", "log_Longevity_years",
+                    "Chromosome_number", "log_Heterozygosity", "log_Group_size_mean",
+                    "log_Body_size_ratio")
+  if (all(log_prefixed %in% colnames(df))) {
+    df[continuous_traits] <- df[log_prefixed]
+  }
   df[continuous_traits] <- scale(df[continuous_traits])
 
   # Keep Domesticated as 0/1 (DO NOT SCALE)
-  df$log_Loadings <- scale(df$Loadings)[, 1]
+  loadings_col <- if ("log_Loadings" %in% colnames(df)) "log_Loadings" else "Loadings"
+  df$log_Loadings <- scale(df[[loadings_col]])[, 1]
 
   shared <- intersect(rownames(df), rownames(V_mat))
   df <- df[shared, , drop = FALSE]
@@ -274,9 +281,9 @@ log_msg("Rate-level fitting complete")
 
 log_msg("=== PC-LEVEL MODEL FITTING ===")
 
-# 4 dN/dS PCs + 4 IG PCs (dropped dN/dS PC5, PC6 — no signal, poor convergence)
+# 6 dN/dS PCs (ClockstaRX flagged all 6 as significant) + 4 IG PCs
 pc_specs <- c(
-  lapply(1:4, function(i) {
+  lapply(1:6, function(i) {
     list(
       name    = paste0("dnds_PC", i, "_dom"),
       csv     = file.path(OUTPUT_DIR, "PC", paste0("PC", i, "_imputed_dataset.csv")),
@@ -292,29 +299,38 @@ pc_specs <- c(
   })
 )
 
-pc_files_exist <- all(sapply(pc_specs, function(spec) {
+# Per-spec skip: load existing fits from disk, only fit missing ones
+existing_mask <- sapply(pc_specs, function(spec) {
   file.exists(file.path(PC_DIR, paste0(spec$name, "_brmsfit.rds")))
-}))
+})
 
-if (pc_files_exist) {
-  log_msg("Loading existing PC-level models...")
-  pc_models <- lapply(pc_specs, function(spec) {
-    readRDS(file.path(PC_DIR, paste0(spec$name, "_brmsfit.rds")))
-  })
-  names(pc_models) <- sapply(pc_specs, `[[`, "name")
-} else {
-  pc_models <- future_map(pc_specs, function(spec) {
+pc_models <- vector("list", length(pc_specs))
+names(pc_models) <- sapply(pc_specs, `[[`, "name")
+
+if (any(existing_mask)) {
+  log_msg("Loading ", sum(existing_mask), " existing PC-level models...")
+  for (i in which(existing_mask)) {
+    pc_models[[i]] <- readRDS(file.path(PC_DIR, paste0(pc_specs[[i]]$name, "_brmsfit.rds")))
+  }
+}
+
+to_fit <- which(!existing_mask)
+if (length(to_fit) > 0) {
+  log_msg("Fitting ", length(to_fit), " new PC-level model(s): ",
+          paste(sapply(pc_specs[to_fit], `[[`, "name"), collapse = ", "))
+  new_fits <- future_map(pc_specs[to_fit], function(spec) {
     pc_dat <- prepare_pc_data(spec$csv, V)
     fit_brm(formula_pc, pc_dat$data, pc_dat$V, priors_pc, mcmc_settings, spec$label)
   }, .options = furrr_options(seed = TRUE))
-  names(pc_models) <- sapply(pc_specs, `[[`, "name")
 
-  # Save PC models, summaries, and coefficients
-  for (nm in names(pc_models)) {
-    saveRDS(pc_models[[nm]], file.path(PC_DIR, paste0(nm, "_brmsfit.rds")))
-    capture.output(summary(pc_models[[nm]]),
+  for (j in seq_along(to_fit)) {
+    i  <- to_fit[j]
+    nm <- pc_specs[[i]]$name
+    pc_models[[i]] <- new_fits[[j]]
+    saveRDS(pc_models[[i]], file.path(PC_DIR, paste0(nm, "_brmsfit.rds")))
+    capture.output(summary(pc_models[[i]]),
                    file = file.path(PC_DIR, paste0(nm, "_summary.txt")))
-    coef_df <- as.data.frame(fixef(pc_models[[nm]]))
+    coef_df <- as.data.frame(fixef(pc_models[[i]]))
     coef_df$Parameter <- rownames(coef_df)
     coef_df$model <- nm
     write.csv(coef_df, file.path(PC_DIR, paste0(nm, "_coefficients.csv")), row.names = FALSE)

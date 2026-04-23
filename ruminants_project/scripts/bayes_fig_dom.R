@@ -65,6 +65,8 @@ pc_rds <- list(
   dnds_PC2_dom = file.path(exp1_dir, "PC", "dnds_PC2_dom_brmsfit.rds"),
   dnds_PC3_dom = file.path(bayes_dir, "PC", "dnds_PC3_dom_brmsfit.rds"),
   dnds_PC4_dom = file.path(bayes_dir, "PC", "dnds_PC4_dom_brmsfit.rds"),
+  dnds_PC5_dom = file.path(exp1_dir, "PC", "dnds_PC5_dom_brmsfit.rds"),
+  dnds_PC6_dom = file.path(exp1_dir, "PC", "dnds_PC6_dom_brmsfit.rds"),
   ig_PC1_dom   = file.path(exp1_dir, "PC", "ig_PC1_dom_brmsfit.rds"),
   ig_PC2_dom   = file.path(bayes_dir, "PC", "ig_PC2_dom_brmsfit.rds"),
   ig_PC3_dom   = file.path(exp1_dir, "PC", "ig_PC3_dom_brmsfit.rds"),
@@ -105,7 +107,7 @@ exp1_diag <- read.csv(file.path(exp1_dir, "diagnostics_summary_dom.csv"))
 
 main_models <- c("dnds_rate_dom", "ig_rate_dom", "ig_PC2_dom", "dnds_PC3_dom", "dnds_PC4_dom")
 exp1_models <- c("dn_rate_dom", "ds_rate_dom", "ig_PC1_dom", "ig_PC3_dom", "ig_PC4_dom",
-                 "dnds_PC1_dom", "dnds_PC2_dom")
+                 "dnds_PC1_dom", "dnds_PC2_dom", "dnds_PC5_dom", "dnds_PC6_dom")
 
 diag_summary <- bind_rows(
   main_diag %>% filter(model %in% main_models),
@@ -133,7 +135,7 @@ pc_dnds <- pc_coefs %>%
   filter(grepl("^dnds_", model)) %>%
   mutate(
     PC = gsub("_dom$", "", gsub("dnds_", "", model)),
-    PC = factor(PC, levels = rev(paste0("PC", 1:4)))
+    PC = factor(PC, levels = rev(paste0("PC", 1:6)))
   )
 
 pc_ig <- pc_coefs %>%
@@ -150,6 +152,12 @@ color_palette_4 <- c(
   "PC2" = "#56B4E9",  # sky blue
   "PC3" = "#D55E00",  # vermillion
   "PC4" = "#CC79A7"   # mauve
+)
+
+color_palette_6 <- c(
+  color_palette_4,
+  "PC5" = "#009E73",  # bluish green
+  "PC6" = "#000000"   # black
 )
 
 color_palette_rate <- c(
