@@ -216,10 +216,10 @@ dnds_plot <- ggplot(pc_dnds, aes(y = Parameter, color = PC)) +
   geom_vline(xintercept = 0, linetype = "dotted", color = "black", linewidth = 1) +
   geom_errorbar(aes(xmin = Q2.5, xmax = Q97.5, group = PC),
                 width = 0, linewidth = 0.8,
-                position = position_dodge(width = 0.5)) +
+                position = position_dodge(width = 0.75)) +
   geom_point(aes(x = Estimate, group = PC), size = 2,
-             position = position_dodge(width = 0.5)) +
-  scale_color_manual(values = color_palette_4, name = "PC") +
+             position = position_dodge(width = 0.75)) +
+  scale_color_manual(values = color_palette_6, name = "PC") +
   scale_x_continuous(position = "top") +
   labs(y = NULL, x = "dN/dS PCs") +
   theme_minimal() +
@@ -235,11 +235,11 @@ dnds_plot <- ggplot(pc_dnds, aes(y = Parameter, color = PC)) +
 combined <- (rate_plot + ig_plot + dnds_plot) +
   patchwork::plot_layout(ncol = 3, widths = c(1, 1, 1))
 
-pdf(file.path(bayes_dir, "bayes_rates_dom.pdf"), height = 7, width = 4, useDingbats = FALSE)
+pdf(file.path(bayes_dir, "bayes_rates_dom.pdf"), height = 7.35, width = 4, useDingbats = FALSE)
 print(combined)
 dev.off()
 
-svg(file.path(bayes_dir, "bayes_rates_dom.svg"), height = 7, width = 5)
+svg(file.path(bayes_dir, "bayes_rates_dom.svg"), height = 7.35, width = 4.75)
 print(combined)
 dev.off()
 
