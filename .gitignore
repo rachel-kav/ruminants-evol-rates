@@ -102,3 +102,6 @@ bayes_pcs_log.txt
 exp1.log
 output.log
 .git-backup/
+
+# Inferred-topology dN/dS trees (reproducible from dnds_inferred_topology_trees.R)
+ruminants_project/data/dnds_inferred_topology_trees.Rdata

@@ -114,4 +114,14 @@ cd "$REPO_ROOT"
 # =============================================================================
 # Rscript ruminants_project/scripts/gene_length_dist.R
 
+# =============================================================================
+# STEP 18: dN/dS (omega) trees on INFERRED gene-tree topologies (revision)
+# Robustness check for forced-topology concern (Reviewer #2): refit dN/dS onto
+# each gene's ML topology (6406-phy-tree/*.tre) via nnls.tree instead of ERaBLE
+# on the fixed species tree. Feeds a ClockstaRX rerun.
+# Outputs: data/dnds_inferred_topology_trees.Rdata,
+#          outputs/dnds_inferred_topology_summary.csv
+# =============================================================================
+# Rscript ruminants_project/scripts/dnds_inferred_topology_trees.R
+
 echo "Pipeline complete. Check outputs/ directory for results."
