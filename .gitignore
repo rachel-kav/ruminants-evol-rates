@@ -85,6 +85,7 @@ ruminants_project/outputs/PC/
 
 # Generated documents
 *.docx
+*.doc
 
 # Reference doc script
 ruminants_project/scripts/create_reference_doc.R

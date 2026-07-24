@@ -107,4 +107,11 @@ cd "$REPO_ROOT"
 # =============================================================================
 # quarto render ruminants_project/scripts/gene_enrich.qmd
 
+# =============================================================================
+# STEP 17: Gene-length distribution across loci
+# Outputs: outputs/gene_lengths.csv, outputs/gene_length_summary.csv,
+#          outputs/fig/gene_length_distribution.{svg,png}
+# =============================================================================
+# Rscript ruminants_project/scripts/gene_length_dist.R
+
 echo "Pipeline complete. Check outputs/ directory for results."
