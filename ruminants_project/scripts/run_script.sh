@@ -120,8 +120,16 @@ cd "$REPO_ROOT"
 # each gene's ML topology (6406-phy-tree/*.tre) via nnls.tree instead of ERaBLE
 # on the fixed species tree. Feeds a ClockstaRX rerun.
 # Outputs: data/dnds_inferred_topology_trees.Rdata,
-#          outputs/dnds_inferred_topology_summary.csv
+#          outputs/revision/dnds_inferred_topology_summary.csv
 # =============================================================================
 # Rscript ruminants_project/scripts/dnds_inferred_topology_trees.R
+
+# =============================================================================
+# STEP 19: ClockstaRX rerun on inferred-topology omega trees (revision)
+# Compare PC/rate decomposition vs published (forced-topology) result.
+# NOTE: Run on server - long runtime. rsync the trees .Rdata first (gitignored).
+# Outputs: outputs/revision/dnds_inferred_clock_analysis.RData
+# =============================================================================
+# Rscript ruminants_project/scripts/clockstarx_inferred.R
 
 echo "Pipeline complete. Check outputs/ directory for results."

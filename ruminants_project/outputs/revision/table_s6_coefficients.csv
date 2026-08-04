@@ -1,0 +1,113 @@
+"Model","Parameter","Estimate","SE","CI_lower","CI_upper","Bayes_R2"
+"dnds rate","Body size g",0.394,0.206,-0.003,0.802,0.966
+"dnds rate","Body size ratio",0.073,0.122,-0.162,0.324,0.966
+"dnds rate","Chromosome number",-0.187,0.095,-0.377,-0.002,0.966
+"dnds rate","Domesticated",0.415,0.267,-0.072,0.963,0.966
+"dnds rate","Generation time years",-0.035,0.097,-0.231,0.155,0.966
+"dnds rate","Group size mean",0.019,0.151,-0.283,0.325,0.966
+"dnds rate","Heterozygosity",0.037,0.084,-0.127,0.206,0.966
+"dnds rate","Longevity years",-0.01,0.108,-0.224,0.207,0.966
+"ig rate","Body size g",-0.321,0.186,-0.693,0.029,0.958
+"ig rate","Body size ratio",-0.102,0.093,-0.288,0.077,0.958
+"ig rate","Chromosome number",-0.085,0.083,-0.248,0.074,0.958
+"ig rate","Domesticated",0.504,0.254,0.015,1.007,0.958
+"ig rate","Generation time years",0.042,0.097,-0.148,0.234,0.958
+"ig rate","Group size mean",0.139,0.134,-0.115,0.407,0.958
+"ig rate","Heterozygosity",0.038,0.08,-0.117,0.199,0.958
+"ig rate","Longevity years",-0.121,0.096,-0.313,0.062,0.958
+"dn rate","Body size g",0.275,0.216,-0.127,0.711,0.833
+"dn rate","Body size ratio",-0.284,0.14,-0.552,-0.001,0.833
+"dn rate","Chromosome number",-0.308,0.123,-0.548,-0.06,0.833
+"dn rate","Domesticated",0.959,0.381,0.207,1.709,0.833
+"dn rate","Generation time years",0.134,0.126,-0.11,0.381,0.833
+"dn rate","Group size mean",0.076,0.165,-0.243,0.415,0.833
+"dn rate","Heterozygosity",0.049,0.107,-0.16,0.267,0.833
+"dn rate","Longevity years",-0.216,0.139,-0.491,0.05,0.833
+"ds rate","Body size g",0.067,0.192,-0.307,0.457,0.869
+"ds rate","Body size ratio",-0.262,0.127,-0.51,-0.013,0.869
+"ds rate","Chromosome number",-0.353,0.115,-0.577,-0.127,0.869
+"ds rate","Domesticated",0.511,0.351,-0.111,1.232,0.869
+"ds rate","Generation time years",0.109,0.12,-0.123,0.344,0.869
+"ds rate","Group size mean",0.257,0.167,-0.056,0.592,0.869
+"ds rate","Heterozygosity",0.069,0.098,-0.122,0.266,0.869
+"ds rate","Longevity years",-0.301,0.125,-0.544,-0.053,0.869
+"dnds PC1","Body size g",0.298,0.227,-0.133,0.762,0.959
+"dnds PC1","Body size ratio",-0.019,0.126,-0.27,0.228,0.959
+"dnds PC1","Chromosome number",-0.169,0.111,-0.389,0.044,0.959
+"dnds PC1","Domesticated",0.471,0.307,-0.098,1.099,0.959
+"dnds PC1","Generation time years",-0.044,0.122,-0.287,0.197,0.959
+"dnds PC1","Group size mean",0.097,0.173,-0.239,0.443,0.959
+"dnds PC1","Heterozygosity",0.026,0.107,-0.183,0.241,0.959
+"dnds PC1","Longevity years",0.009,0.125,-0.234,0.257,0.959
+"dnds PC2","Body size g",0.195,0.16,-0.109,0.515,0.986
+"dnds PC2","Body size ratio",0.163,0.089,-0.008,0.343,0.986
+"dnds PC2","Chromosome number",-0.12,0.076,-0.268,0.029,0.986
+"dnds PC2","Domesticated",0.08,0.195,-0.303,0.471,0.986
+"dnds PC2","Generation time years",-0.003,0.074,-0.151,0.142,0.986
+"dnds PC2","Group size mean",-0.187,0.128,-0.443,0.057,0.986
+"dnds PC2","Heterozygosity",-0.024,0.067,-0.158,0.107,0.986
+"dnds PC2","Longevity years",-0.008,0.079,-0.165,0.149,0.986
+"dnds PC3","Body size g",-0.119,0.158,-0.437,0.187,0.984
+"dnds PC3","Body size ratio",-0.161,0.098,-0.357,0.029,0.984
+"dnds PC3","Chromosome number",0.049,0.079,-0.105,0.206,0.984
+"dnds PC3","Domesticated",0.152,0.218,-0.269,0.592,0.984
+"dnds PC3","Generation time years",0.046,0.083,-0.117,0.21,0.984
+"dnds PC3","Group size mean",-0.062,0.129,-0.321,0.192,0.984
+"dnds PC3","Heterozygosity",-0.1,0.077,-0.251,0.051,0.984
+"dnds PC3","Longevity years",-0.124,0.088,-0.298,0.046,0.984
+"dnds PC4","Body size g",0.367,0.173,0.029,0.712,0.985
+"dnds PC4","Body size ratio",-0.034,0.079,-0.192,0.122,0.985
+"dnds PC4","Chromosome number",-0.113,0.078,-0.268,0.039,0.985
+"dnds PC4","Domesticated",0.222,0.233,-0.227,0.694,0.985
+"dnds PC4","Generation time years",-0.063,0.078,-0.219,0.089,0.985
+"dnds PC4","Group size mean",-0.102,0.133,-0.366,0.158,0.985
+"dnds PC4","Heterozygosity",0.048,0.07,-0.089,0.187,0.985
+"dnds PC4","Longevity years",0.102,0.082,-0.058,0.263,0.985
+"ig PC1","Body size g",0.284,0.194,-0.087,0.665,0.97
+"ig PC1","Body size ratio",-0.065,0.103,-0.27,0.135,0.97
+"ig PC1","Chromosome number",0.133,0.095,-0.05,0.323,0.97
+"ig PC1","Domesticated",0.144,0.272,-0.399,0.699,0.97
+"ig PC1","Generation time years",-0.006,0.096,-0.197,0.184,0.97
+"ig PC1","Group size mean",-0.007,0.142,-0.298,0.273,0.97
+"ig PC1","Heterozygosity",-0.041,0.084,-0.209,0.122,0.97
+"ig PC1","Longevity years",0.146,0.105,-0.056,0.354,0.97
+"ig PC2","Body size g",-0.176,0.206,-0.589,0.217,0.863
+"ig PC2","Body size ratio",-0.08,0.145,-0.356,0.215,0.863
+"ig PC2","Chromosome number",-0.193,0.116,-0.422,0.032,0.863
+"ig PC2","Domesticated",1.288,0.393,0.519,2.072,0.863
+"ig PC2","Generation time years",0.33,0.13,0.074,0.585,0.863
+"ig PC2","Group size mean",0.15,0.173,-0.181,0.499,0.863
+"ig PC2","Heterozygosity",-0.209,0.109,-0.421,0.006,0.863
+"ig PC2","Longevity years",-0.163,0.129,-0.421,0.085,0.863
+"ig PC3","Body size g",-0.101,0.182,-0.468,0.253,0.98
+"ig PC3","Body size ratio",0.05,0.109,-0.161,0.268,0.98
+"ig PC3","Chromosome number",0.18,0.097,-0.009,0.371,0.98
+"ig PC3","Domesticated",-0.045,0.25,-0.549,0.447,0.98
+"ig PC3","Generation time years",0.061,0.101,-0.137,0.263,0.98
+"ig PC3","Group size mean",0.119,0.146,-0.162,0.413,0.98
+"ig PC3","Heterozygosity",-0.053,0.096,-0.245,0.135,0.98
+"ig PC3","Longevity years",-0.041,0.101,-0.244,0.158,0.98
+"ig PC4","Body size g",-0.114,0.191,-0.504,0.251,0.932
+"ig PC4","Body size ratio",-0.09,0.117,-0.319,0.143,0.932
+"ig PC4","Chromosome number",0.045,0.106,-0.159,0.26,0.932
+"ig PC4","Domesticated",-0.418,0.352,-1.203,0.188,0.932
+"ig PC4","Generation time years",0.22,0.113,-0.002,0.445,0.932
+"ig PC4","Group size mean",-0.078,0.153,-0.387,0.223,0.932
+"ig PC4","Heterozygosity",-0.221,0.106,-0.43,-0.013,0.932
+"ig PC4","Longevity years",0.051,0.114,-0.172,0.283,0.932
+"dnds PC5","Body size g",-0.166,0.175,-0.512,0.168,0.986
+"dnds PC5","Body size ratio",0.084,0.1,-0.113,0.283,0.986
+"dnds PC5","Chromosome number",0.036,0.088,-0.137,0.211,0.986
+"dnds PC5","Domesticated",-0.198,0.257,-0.713,0.289,0.986
+"dnds PC5","Generation time years",-0.106,0.093,-0.292,0.075,0.986
+"dnds PC5","Group size mean",-0.008,0.141,-0.286,0.271,0.986
+"dnds PC5","Heterozygosity",-0.033,0.078,-0.188,0.119,0.986
+"dnds PC5","Longevity years",0.133,0.098,-0.057,0.328,0.986
+"dnds PC6","Body size g",0.145,0.194,-0.232,0.541,0.963
+"dnds PC6","Body size ratio",-0.138,0.131,-0.407,0.106,0.963
+"dnds PC6","Chromosome number",-0.042,0.098,-0.235,0.149,0.963
+"dnds PC6","Domesticated",-0.068,0.279,-0.629,0.487,0.963
+"dnds PC6","Generation time years",0.115,0.109,-0.091,0.334,0.963
+"dnds PC6","Group size mean",-0.06,0.142,-0.343,0.218,0.963
+"dnds PC6","Heterozygosity",-0.017,0.092,-0.198,0.164,0.963
+"dnds PC6","Longevity years",-0.032,0.114,-0.259,0.199,0.963

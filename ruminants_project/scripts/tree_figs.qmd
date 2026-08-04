@@ -30,14 +30,31 @@ cl_rumsptimetr <- drop.tip(rumsptimetr, "KillerWhal")
 PC2_ig <- read.csv("ruminants_project/outputs/PC/PC2_imputed_ig.csv")
 PC4_ig <- read.csv("ruminants_project/outputs/PC/PC4_imputed_ig.csv")
 
+# ── Figure sizing ────────────────────────────────────────────────────────────
+# Panels are exported at the size they occupy in the assembled figure, so fonts
+# are specified in true points and must NOT be rescaled when placed in Inkscape.
+# Fig 1C sits in the lower-left ~55% of a 174 mm (6.85 in) full-width figure.
+PANEL_W   <- 3.8   # inches — width of the 2x2 block as placed
+PANEL_H   <- 3.5   # inches — height of the 2x2 block as placed
+BASE_SIZE <- 9     # pt — axis titles; tick labels are rel(0.8) = 7.2 pt
+PT        <- 1.2   # point size, tuned for PANEL_W (was 4 at a 16 in export)
+
+theme_panel <- theme_bw(base_size = BASE_SIZE) +
+  theme(
+    plot.margin  = margin(4, 6, 4, 8),
+    axis.title   = element_text(size = BASE_SIZE),
+    axis.text    = element_text(size = rel(0.8)),
+    panel.grid   = element_blank()
+  )
+
 # Body size — rate level
 a <- ggplot(dnds_traits, aes(x = log_Body_size_g, y = log_rate)) +
-  geom_point(colour = "#7AD151FF", size = 4, alpha = 0.7) +
+  geom_point(colour = "#7AD151FF", size = PT, alpha = 0.7) +
   geom_point(
     data = ig_traits,
     aes(x = log_Body_size_g, y = log_rate),
     colour = "#440154FF",
-    size = 4,
+    size = PT,
     alpha = 0.7
   ) +
   labs(
@@ -53,19 +70,19 @@ a <- ggplot(dnds_traits, aes(x = log_Body_size_g, y = log_rate)) +
 
 # Chromosome number — rate level (dN, dS, omega)
 b <- ggplot(dnds_traits, aes(x = Chromosome_number, y = log_rate)) +
-  geom_point(colour = "#7AD151FF", size = 4, alpha = 0.7) +
+  geom_point(colour = "#7AD151FF", size = PT, alpha = 0.7) +
   geom_point(
     data = dn_traits,
     aes(x = Chromosome_number, y = log_rate),
     colour = "#F0E442",
-    size = 4,
+    size = PT,
     alpha = 0.7
   ) +
   geom_point(
     data = ds_traits,
     aes(x = Chromosome_number, y = log_rate),
     colour = "#0072B2",
-    size = 4,
+    size = PT,
     alpha = 0.7
   ) +
   labs(
@@ -81,7 +98,7 @@ b <- ggplot(dnds_traits, aes(x = Chromosome_number, y = log_rate)) +
 
 # Generation time — ig PC2 loadings
 c <- ggplot(PC2_ig, aes(x = log_Generation_time_years, y = log_Loadings)) +
-  geom_point(colour = "#56B4E9", size = 4, alpha = 0.7) +
+  geom_point(colour = "#56B4E9", size = PT, alpha = 0.7) +
   labs(
     x = "Log generation time (yrs)",
     y = "PC2 loadings (IG regions)"
@@ -95,7 +112,7 @@ c <- ggplot(PC2_ig, aes(x = log_Generation_time_years, y = log_Loadings)) +
 
 # Heterozygosity — ig PC4 loadings
 d <- ggplot(PC4_ig, aes(x = log_Heterozygosity, y = log_Loadings)) +
-  geom_point(colour = "#CC79A7", size = 4, alpha = 0.7) +
+  geom_point(colour = "#CC79A7", size = PT, alpha = 0.7) +
   labs(
     x = "Log heterozygosity",
     y = "PC4 loadings (IG regions)"
@@ -111,10 +128,10 @@ d <- ggplot(PC4_ig, aes(x = log_Heterozygosity, y = log_Loadings)) +
 PC4_dnds <- read.csv("ruminants_project/outputs/PC/PC4_imputed_dataset.csv")
 
 e <- ggplot(PC4_dnds, aes(x = log_Body_size_g, y = log_Loadings)) +
-  geom_point(colour = "#CC79A7", size = 4, alpha = 0.7) +
+  geom_point(colour = "#CC79A7", size = PT, alpha = 0.7) +
   labs(
     x = "Log body size (g)",
-    y = "PC4 loadings (dN/dS)"
+    y = expression("PC4 loadings (" * omega * ")")
   ) +
   theme_minimal() +
   theme(
@@ -125,16 +142,16 @@ e <- ggplot(PC4_dnds, aes(x = log_Body_size_g, y = log_Loadings)) +
 
 # Body size ratio (sexual dimorphism) — dN and dS rate level
 f <- ggplot(dn_traits, aes(x = log_Body_size_ratio, y = log_rate)) +
-  geom_point(colour = "#F0E442", size = 4, alpha = 0.7) +
+  geom_point(colour = "#F0E442", size = PT, alpha = 0.7) +
   geom_point(
     data = ds_traits,
     aes(x = log_Body_size_ratio, y = log_rate),
     colour = "#0072B2",
-    size = 4,
+    size = PT,
     alpha = 0.7
   ) +
   labs(
-    x = "Log body size ratio",
+    x = "Log sexual selection",
     y = "Log molecular evolutionary rate"
   ) +
   theme_minimal() +
@@ -146,7 +163,7 @@ f <- ggplot(dn_traits, aes(x = log_Body_size_ratio, y = log_rate)) +
 
 # Longevity — dN rate level
 g <- ggplot(dn_traits, aes(x = log_Longevity_years, y = log_rate)) +
-  geom_point(colour = "#F0E442", size = 4, alpha = 0.7) +
+  geom_point(colour = "#F0E442", size = PT, alpha = 0.7) +
   labs(
     x = "Log longevity (yrs)",
     y = "Log molecular evolutionary rate"
@@ -160,7 +177,7 @@ g <- ggplot(dn_traits, aes(x = log_Longevity_years, y = log_rate)) +
 
 # Group size — dS rate level (near-marginal)
 h <- ggplot(ds_traits, aes(x = log_Group_size_mean, y = log_rate)) +
-  geom_point(colour = "#0072B2", size = 4, alpha = 0.7) +
+  geom_point(colour = "#0072B2", size = PT, alpha = 0.7) +
   labs(
     x = "Log group size",
     y = "Log molecular evolutionary rate"
@@ -172,32 +189,39 @@ h <- ggplot(ds_traits, aes(x = log_Group_size_mean, y = log_rate)) +
     axis.ticks = element_line(colour = "grey50")
   )
 
-svg(file.path(out,"rate_scatterplot_dom.svg"), width = 16, height = 16)
+# 4-panel (Figure 1C): chromosome number, body size, sexual selection, generation time
+# b and f share the same y variable, so their (long) y title is drawn once for the
+# whole left column — at this panel size it does not fit inside a single panel.
+panel_4 <- ((b + labs(y = NULL) | e) / (f + labs(y = NULL) | c)) & theme_panel
 
-((b + e) / (f + c)) &
-    theme_bw() &
-    theme(
-      plot.margin = margin(15, 15, 15, 15),
-      axis.title = element_text(size = 30),
-      axis.text = element_text(size = 24)
-    )
+panel_4 <- wrap_elements(panel_4) +
+  labs(tag = "Log molecular evolutionary rate") +
+  theme(
+    plot.tag          = element_text(size = BASE_SIZE, angle = 90),
+    plot.tag.position = "left"
+  )
 
+svg(file.path(out, "rate_scatterplot_dom.svg"), width = PANEL_W, height = PANEL_H)
+print(panel_4)
+dev.off()
+
+jpeg(file.path(out, "rate_scatterplot_dom.jpeg"),
+     width = PANEL_W, height = PANEL_H, units = "in", res = 600)
+print(panel_4)
 dev.off()
 
 # 6-panel scatterplot: chromosome number, body size, sexual selection, generation time, heterozygosity, longevity
-svg(file.path(out,"rate_scatterplot_6panel.svg"), width = 16, height = 32)
-jpeg(file.path(out,"rate_scatterplot_6panel.jpeg"), width = 20, height = 24, units = "cm", res = 300)
+# Full journal width (174 mm = 6.85 in), 2 columns x 3 rows.
+panel_6 <- (b + e + f + c + d + g) + plot_layout(nrow = 3, ncol = 2) & theme_panel
 
-  (b + e + f + c + d + g) +
-      plot_layout(nrow = 3, ncol = 2) &
-      theme_bw() &
-      theme(
-        plot.margin = margin(15, 15, 15, 15),
-        axis.title = element_text(size = 12),
-        axis.text = element_text(size = 10)
-      )
+svg(file.path(out, "rate_scatterplot_6panel.svg"), width = 6.85, height = 9.5)
+print(panel_6)
+dev.off()
 
-  dev.off()
+jpeg(file.path(out, "rate_scatterplot_6panel.jpeg"),
+     width = 6.85, height = 9.5, units = "in", res = 600)
+print(panel_6)
+dev.off()
 
 ```
 

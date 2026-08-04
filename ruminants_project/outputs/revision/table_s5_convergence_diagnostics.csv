@@ -1,0 +1,15 @@
+"Model","Residual_sigma_prior","Max_Rhat","Min_Bulk_ESS","Min_Tail_ESS","Divergences","Converged"
+"dN rate","exponential(1)",1.002,1010,1028,299,TRUE
+"dS rate","exponential(1)",1.004,1106,1165,116,TRUE
+"dN/dS rate","student_t(3,0,10)",1.011,466,375,191,TRUE
+"IG rate","student_t(3,0,10)",1.004,740,619,390,TRUE
+"dN/dS PC1","exponential(1)",1.004,561,569,587,TRUE
+"dN/dS PC2","exponential(1)",1.012,557,614,714,TRUE
+"dN/dS PC3","student_t(3,0,10)",1.012,467,610,101,TRUE
+"dN/dS PC4","exponential(1)",1.017,523,772,786,TRUE
+"dN/dS PC5","exponential(1)",1.007,661,775,697,TRUE
+"dN/dS PC6","exponential(1)",1.005,650,305,1539,TRUE
+"IG PC1","exponential(1)",1.018,355,245,393,TRUE
+"IG PC2","student_t(3,0,10)",1.008,757,810,165,TRUE
+"IG PC3","exponential(1)",1.01,436,436,380,TRUE
+"IG PC4","exponential(1)",1.024,399,194,844,FALSE

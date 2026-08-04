@@ -59,12 +59,16 @@ rate_coefs <- bind_rows(lapply(names(rate_rds), function(nm) {
 
 write.csv(rate_coefs, file.path(exp1_dir, "rate_coefficients_dom.csv"), row.names = FALSE)
 
-# PC-level: exp1 replacements for ig_PC1, ig_PC3, ig_PC4, dnds_PC1, dnds_PC2
+# PC-level. exp1 is used for dnds_PC1, PC2, PC4, PC5, PC6 and ig_PC1, PC3, PC4;
+# student_t(3,0,10) is retained for dnds_PC3 and ig_PC2, where both priors meet
+# the diagnostic criteria. See outputs/table_s4_diagnostics_both_priors.csv.
 pc_rds <- list(
   dnds_PC1_dom = file.path(exp1_dir, "PC", "dnds_PC1_dom_brmsfit.rds"),
   dnds_PC2_dom = file.path(exp1_dir, "PC", "dnds_PC2_dom_brmsfit.rds"),
   dnds_PC3_dom = file.path(bayes_dir, "PC", "dnds_PC3_dom_brmsfit.rds"),
-  dnds_PC4_dom = file.path(bayes_dir, "PC", "dnds_PC4_dom_brmsfit.rds"),
+  # dnds_PC4: exp1. The student_t(3,0,10) fit fails diagnostics (coefficient
+  # tail ESS = 202 < 400); exp1 gives tail ESS = 18,093. Estimates agree to 2 dp.
+  dnds_PC4_dom = file.path(exp1_dir, "PC", "dnds_PC4_dom_brmsfit.rds"),
   dnds_PC5_dom = file.path(exp1_dir, "PC", "dnds_PC5_dom_brmsfit.rds"),
   dnds_PC6_dom = file.path(exp1_dir, "PC", "dnds_PC6_dom_brmsfit.rds"),
   ig_PC1_dom   = file.path(exp1_dir, "PC", "ig_PC1_dom_brmsfit.rds"),

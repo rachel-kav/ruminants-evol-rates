@@ -23,7 +23,7 @@
 #
 # Outputs (data/*.Rdata is reproducible -> gitignored; summary CSV is tracked):
 #   data/dnds_inferred_topology_trees.Rdata  (dntrs_inf, dstrs_inf, dndstrs_inf)
-#   outputs/dnds_inferred_topology_summary.csv
+#   outputs/revision/dnds_inferred_topology_summary.csv
 #
 # Run from repository root:
 #   Rscript ruminants_project/scripts/dnds_inferred_topology_trees.R
@@ -37,7 +37,8 @@ suppressMessages({
 tre_dir <- "ruminants_project/data/input_data/6406-phy-tree"
 dn_dir  <- "ruminants_project/data/dn_mat"
 ds_dir  <- "ruminants_project/data/ds_mat"
-out_dir <- "ruminants_project/outputs"
+out_dir <- "ruminants_project/outputs/revision"
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 # --- Read an ERaBLE-format distance matrix -> dist object -------------------
 # Format: line1 = n matrices; line2 = "<ntax> <weight>"; then ntax rows of
@@ -142,4 +143,4 @@ write_csv(summary_df, file.path(out_dir, "dnds_inferred_topology_summary.csv"))
 print(summary_df)
 
 message("Done. Wrote data/dnds_inferred_topology_trees.Rdata and ",
-        "outputs/dnds_inferred_topology_summary.csv")
+        "outputs/revision/dnds_inferred_topology_summary.csv")
