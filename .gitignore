@@ -69,6 +69,8 @@ ruminants_project/data/clean_dnds_trees.Rdata
 ruminants_project/outputs/**/*.rds
 ruminants_project/outputs/**/*.RData
 ruminants_project/outputs/**/*.Rdata
+# Exception: the inferred-topology ClockstaRX result is tracked in-repo
+!ruminants_project/outputs/revision/dnds_inferred_clock_analysis.RData
 
 # Old output directories
 ruminants_project/outputs/15.9_outputs/
@@ -103,5 +105,4 @@ exp1.log
 output.log
 .git-backup/
 
-# Inferred-topology dN/dS trees (reproducible from dnds_inferred_topology_trees.R)
-ruminants_project/data/dnds_inferred_topology_trees.Rdata
+# Inferred-topology dN/dS trees: tracked in-repo (see outputs/revision/README.md)
